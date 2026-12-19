@@ -1,59 +1,95 @@
-[![CI Status](https://img.shields.io/travis/argoai/err-ghstatus/master.svg)](https://travis-ci.org/argoai/err-ghstatus/)
-[![License: MIT](https://img.shields.io/badge/License-Apachev2-yellow.svg)](https://choosealicense.com/licenses/apache-2.0/#)
+err-ghstatus
+============
 
-This is a Github plugin for errbot. It allows to keep track of the relation between your chat users and your github
-users and query various statuses of their PRs on Github.
+*This is a plugin for [errbot](https://errbot.io/)
+to map chat users to GitHub users and query their pull request status.*
 
-## Base setup
 
-1. Deploy an instance of Errbot if you don't have one already. See [here](http://errbot.io/en/latest/user_guide/setup.html).
+Installation
+------------
 
-2. Talking to Errbot privately as a bot administrator, install the plugin repo for mergequeue.
-```
-!repos install https://github.com/argoai/err-ghstatus
-```
+### Using Errbot's `!repos install`
 
-3. Create a github API key for example create a user for the bot and generate a [personal token](https://github.com/settings/tokens).
+Execute `!repos install errbotio/err-ghstatus`.
 
-4. Still talking to Errbot privately as a bot administrator, set the github key with:
+Dependencies can be installed using `pip install -r requirements.txt` on the command line
+or automatically by the bot by setting `AUTOINSTALL_DEPS = True` in your `config.py`.
 
-```
-!plugin config GHStatus {'github-token': 'cafecafecafecafecafecafecafecafecafecafe'}
-```
+### Using `pip` (entry point package)
 
-5. Issuing `!help` should give you a new set of commands related to ghstatus.
-
-## Linking a chat user to a github user
-
-Note: the chat user needs to be in the format expected by the chat system here it is an example for Slack with an @:
-
-```
-!gh users add @gbinet gbin
+```bash
+pip install git+https://github.com/errbotio/err-ghstatus.git
 ```
 
-## Some useful commands
+Errbot will automatically discover the plugin via the `errbot.plugins` entry point.
 
-To list your own opened PRs:
+
+Configuration
+-------------
+
+1. Generate a GitHub [personal access token](https://github.com/settings/tokens) with access to the target repository.
+
+2. Talking to Errbot privately as a bot administrator, configure the plugin with your token and target repository:
+
+```text
+!plugin config GHStatus {'github-token': 'your-github-token', 'repo': 'owner/repo'}
 ```
+
+
+Usage
+-----
+
+Execute `!help GHStatus` to get an overview of available commands.
+
+### Examples
+
+Link chat users to GitHub usernames (using the identifier format expected by your chat backend, e.g. `@user` on Slack):
+
+```text
+!gh users add @alice alice-gh
+!gh users
+!gh users rm @alice
+```
+
+Query open pull requests and pending reviews:
+
+```text
 !gh prs
-```
-
-To list someone else PRs:
-
-```
-!gh prs @someone
-```
-
-To list PRs you need to review:
-```
+!gh prs @alice
 !gh reviews
+!gh reviews @alice
 ```
 
-To list PRs someone else needs to review:
-```
-!gh reviews @someone
-```
 
-## More info in `!help`
+Testing & Development
+---------------------
 
+Requires Python 3.12 or newer.
 
+1. Create a virtual environment and install the plugin with development dependencies:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install ".[dev]"
+   ```
+
+2. Run the test suite:
+
+   ```bash
+   pytest -v
+   ```
+
+3. Run linting, import sorting, and formatting checks (or install the git pre-commit hook):
+
+   ```bash
+   ruff check .
+   ruff format --check .
+   ```
+
+   To run checks automatically before every commit:
+
+   ```bash
+   pre-commit install
+   pre-commit run --all-files
+   ```

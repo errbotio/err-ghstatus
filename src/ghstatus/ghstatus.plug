@@ -1,0 +1,12 @@
+[Core]
+Name = GHStatus
+Module = ghstatus
+
+[Documentation]
+Description = Maps your team on chat to GitHub and queries their PR status.
+
+[Python]
+Version = 3
+
+[Errbot]
+min = 6.1.0
